@@ -1,0 +1,26 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nginx-deployment
+spec:
+  strategy:
+    type: RollingUpdate             # Update pods one by one without downtime
+    rollingUpdate:
+      maxSurge: 2                   # Max 2 extra pods allowed during update
+      maxUnavailable: 1            # Only 1 pod can be down at a time during update
+  replicas: 4
+  selector:
+    matchLabels:
+      app: nginx
+  template:
+    metadata:
+      labels:
+        app: nginx
+    spec:
+      containers:
+      - name: nginx
+        image: nginx:latest
+        ports:
+        - containerPort: 80
+      NodeSelector:
+        size: big

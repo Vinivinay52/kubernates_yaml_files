@@ -1,0 +1,14 @@
+hostNetworking: true
+
+tolerations:
+  - key: node.cloudprovider.kubernetes.io/uninitialized
+    operator: Exists
+    effect: NoSchedule
+  - key: "node-role.kubernetes.io/control-plane"
+    operator: Exists
+    effect: NoSchedule
+
+args:
+  - --cloud-provider=aws
+  - --cluster-cidr=10.244.0.0/16
+  - --v=2

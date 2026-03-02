@@ -1,0 +1,39 @@
+apiVersion: apps/v1              # API version for ReplicaSet
+kind: Deployment                 # This defines a ReplicaSet resources
+metadata:
+  name: jenkins-deployment       # Name of the ReplicaSet
+  # namespace: default           # Namespace where it will be created
+
+spec:                            # Deployment updates strategy
+  replicas: 4                    # Number of Pod replicas to maintain
+  strategy:                      # Deployment updates strategy
+    type: RollingUpdate          # Update pods one by one without downtime
+    rollingUpdate:
+      maxSurge: 2                # Max 2 extra pods allowed during update
+      maxUnavailable: 1          # Only 1 pod can be down at a time during update
+
+  selector:                      # Selector to match the Pods controlled by this ReplicaSet
+    matchLabels:
+      my-pod: webapp
+
+  template:                      # Template for the Pods to be created
+    metadata:
+      labels:
+        my-pod: webapp           # Label that must match the selector
+    spec:                        # <-- pod spec starts here
+      affinity:
+        nodeAffinity:
+          requiredDuringSchedulingIgnoredDuringExecution:
+            nodeSelectorTerms:
+            - matchExpressions:
+              - key: size
+                operator: In
+                values:
+                - small
+                - big
+                - large
+      containers:                # List of containers in the Pod
+      - name: jenkins
+        image: jenkins/jenkins:alpine
+        ports:
+        - containerPort: 8080    # Jenkins default web port (optional)
